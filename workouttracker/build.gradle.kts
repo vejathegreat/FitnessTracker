@@ -1,7 +1,7 @@
 plugins {
-    id("com.android.library")
-    id("org.jetbrains.kotlin.android")
-    id("com.google.devtools.ksp")
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
 
@@ -62,13 +62,25 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.material.icons.extended)
     
+    // Lifecycle
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
+    implementation("androidx.lifecycle:lifecycle-common-java8:2.7.0")
+    
     // Dependency Injection
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
-    implementation(libs.hilt.navigation.compose)
     
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
+    
+    // Foreground Service Support
+    implementation("androidx.core:core-ktx:1.12.0")
+    
+    // Material3 Components
+    implementation("androidx.compose.material3:material3:1.2.0")
+    
+    // Logging
+    implementation(libs.timber)
     
     // Testing
     testImplementation(libs.junit)

@@ -1,287 +1,330 @@
-# Fitness Tracker - Modular Android App
+# FitnessTracker
 
-A comprehensive fitness tracking application built with modern Android development practices, featuring a modular architecture, MVVM pattern, and clean code principles.
+A modern Android fitness tracking application built with Jetpack Compose, following clean architecture principles and modular design patterns.
 
 ## 🏗️ Architecture Overview
 
-### Modular Architecture
-The app follows a **feature-based modular architecture** where each feature is delivered as an independent module with proper access control and dependency management.
+The FitnessTracker follows a **Clean Architecture** approach with **Modular Design**, implementing the **MVVM (Model-View-ViewModel)** pattern for UI state management and **Repository Pattern** for data access.
 
-### Module Structure
+### Architecture Layers
+
 ```
-FitnessTracker/
-├── app/                    # Main application module
-├── core/                   # Shared core module
-├── workouttracker/         # Workout tracking feature
-├── workoutsummary/         # Workout summary feature
-├── goalmanager/           # Goal management feature
-└── mealplan/              # Meal planning feature
-```
-
-## 🎯 Features
-
-### 1. WorkoutTracker Module
-- **Start, pause, and stop workouts** with session persistence
-- **Workout resumption** even after app termination
-- **Real-time duration tracking**
-- **Calorie calculation** based on workout type
-- **Multiple workout types** (Cardio, Strength, Flexibility, Sports, Other)
-- **Access Control** Firebase Authentication
-
-### 2. WorkoutSummary Module
-- **Daily workout summaries** with detailed statistics
-- **Date-based navigation** for historical data
-- **Weekly statistics** aggregation
-- **Visual progress indicators**
-
-### 3. GoalManager Module
-- **Set and track fitness goals** with progress monitoring
-- **Multiple goal types** (Workout Frequency, Calories Burned, Duration, etc.)
-- **Progress visualization** with completion tracking
-- **Goal management** (add, update, delete)
-
-### 4. MealPlan Module 
-- **Nutrition tracking** with detailed macronutrient breakdown
-- **Meal logging** with calorie and nutrition information
-- **Recipe recommendations** based on fitness goals
-- **Daily nutrition summaries**
-
-## 🏛️ Design Patterns & Architecture
-
-### MVVM (Model-View-ViewModel)
-- **ViewModels** handle business logic and state management
-- **UI State** is managed through StateFlow for reactive updates
-- **Separation of concerns** between UI and business logic
-
-### Repository Pattern
-- **Repository interfaces** define data access contracts
-- **Repository implementations** handle data operations
-- **Abstraction layer** between data sources and business logic
-
-### Dependency Injection (Hilt)
-- **Singleton components** for shared dependencies
-- **Module-based injection** for feature-specific dependencies
-- **Clean dependency management** across modules
-
-### Clean Architecture
-- **Data Layer**: Room database, network APIs, repositories
-- **Domain Layer**: Use cases, entities, repository interfaces
-- **Presentation Layer**: ViewModels, UI components
-
-## 🔧 Technical Implementation
-
-### Core Technologies
-- **Kotlin** with modern language features
-- **Jetpack Compose** for modern UI development
-- **Room Database** for local data persistence
-- **Retrofit** for network operations
-- **Hilt** for dependency injection
-- **Coroutines & Flow** for asynchronous operations
-- **WorkManager** for background tasks
-
-### Database Design
-```sql
--- Workouts table
-CREATE TABLE workouts (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    type TEXT NOT NULL,
-    startTime TEXT NOT NULL,
-    endTime TEXT,
-    duration INTEGER DEFAULT 0,
-    calories INTEGER DEFAULT 0,
-    isActive INTEGER DEFAULT 0,
-    notes TEXT
-);
-
--- Goals table
-CREATE TABLE goals (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    description TEXT,
-    type TEXT NOT NULL,
-    targetValue REAL NOT NULL,
-    currentValue REAL DEFAULT 0.0,
-    unit TEXT NOT NULL,
-    startDate TEXT NOT NULL,
-    endDate TEXT NOT NULL,
-    isActive INTEGER DEFAULT 1,
-    isCompleted INTEGER DEFAULT 0
-);
-
--- Meals table
-CREATE TABLE meals (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    type TEXT NOT NULL,
-    calories INTEGER NOT NULL,
-    protein REAL NOT NULL,
-    carbs REAL NOT NULL,
-    fat REAL NOT NULL,
-    fiber REAL NOT NULL,
-    dateTime TEXT NOT NULL,
-    notes TEXT
-);
+┌─────────────────────────────────────────────────────────────┐
+│                    Presentation Layer                       │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────┐ │
+│  │   UI Screens    │  │   ViewModels    │  │  Navigation │ │
+│  │  (Compose UI)   │  │   (State Mgmt)  │  │   (Nav)     │ │
+│  └─────────────────┘  └─────────────────┘  └─────────────┘ │
+└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                     Domain Layer                            │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────┐ │
+│  │   Use Cases     │  │   Entities      │  │  Interfaces │ │
+│  │  (Business      │  │   (Data Models) │  │  (Contracts)│ │
+│  │   Logic)        │  │                 │  │             │ │
+│  └─────────────────┘  └─────────────────┘  └─────────────┘ │
+└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                     Data Layer                             │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────┐ │
+│  │  Repositories   │  │   Data Sources  │  │   Network   │ │
+│  │  (Data Access)  │  │   (Local/Remote)│  │   (API)     │ │
+│  └─────────────────┘  └─────────────────┘  └─────────────┘ │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-### Network Layer
-- **Nutrition API integration** for recipe recommendations
-- **Retrofit with GSON** for JSON serialization
-- **OkHttp logging** for debugging
-- **Error handling** with proper fallbacks
+## 🎯 Design Patterns Applied
 
-## 🚀 Module Dependencies
+### 1. **MVVM (Model-View-ViewModel)**
+- **View**: Compose UI components that observe ViewModel state
+- **ViewModel**: Manages UI state and business logic, survives configuration changes
+- **Model**: Data entities and business logic
 
-### Access Control
-- **Core module** exposes shared interfaces and models
-- **Feature modules** depend only on core module
-- **No cross-module dependencies** between features
-- **Public APIs** clearly defined for each module
-
-### Dependency Graph
-```
-app
-├── core
-├── workouttracker
-│   └── core
-├── workoutsummary
-│   └── core
-├── goalmanager
-│   └── core
-└── mealplan
-    └── core
-```
-
-## 🧪 Testing Strategy
-
-### Unit Testing
-- **Repository layer** testing with MockK
-- **ViewModel** testing with Turbine for Flow testing
-- **Use case** testing for business logic
-- **Test coverage** for critical paths
-
-### Testing Example
 ```kotlin
-@Test
-fun `when workout is started, active workout should be returned`() = runTest {
-    // Given
-    val workout = Workout(name = "Test", type = CARDIO, startTime = LocalDateTime.now())
-    coEvery { workoutRepository.insertWorkout(any()) } returns 1L
+@Composable
+fun MealPlanScreen(
+    viewModel: MealPlanViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
     
-    // When
-    viewModel.startWorkout("Test", CARDIO)
-    
-    // Then
-    verify { workoutRepository.insertWorkout(any()) }
+    when (uiState) {
+        is MealPlanUiState.Loading -> LoadingState()
+        is MealPlanUiState.Success -> RecipeList(uiState.recipes)
+        is MealPlanUiState.Error -> ErrorState(uiState.message)
+    }
 }
 ```
 
-## 🔒 Security & Access Control
+### 2. **Repository Pattern**
+- Abstracts data sources from business logic
+- Provides a single source of truth for data
+- Handles data caching and synchronization
 
-### Data Security
-- **Local database** with SQLite encryption
-- **Secure data storage** using DataStore for preferences
-- **Input validation** on all user inputs
-- **Error handling** without exposing sensitive information
-
-### Module Access Control
-- **Internal visibility** for module-specific implementations
-- **Public APIs** only for necessary interfaces
-- **Dependency inversion** through interfaces
-- **Encapsulation** of module internals
-
-## 📱 UI/UX Design
-
-### Material Design 3
-- **Modern Material You** theming
-- **Dynamic color support**
-- **Accessibility features**
-- **Responsive design** for different screen sizes
-
-### User Experience
-- **Intuitive navigation** with bottom navigation
-- **Real-time updates** with reactive UI
-- **Loading states** and error handling
-- **Smooth animations** and transitions
-
-## 🔄 Background Processing
-
-### Workout Persistence
-- **WorkManager** for background workout tracking
-- **Foreground service** for active workout sessions
-- **Data persistence** across app restarts
-- **Battery optimization** considerations
-
-## 📈 Scalability Considerations
-
-### Architecture Scaling
-- **Feature modules** can be developed independently
-- **Team scalability** with clear module boundaries
-- **Feature flags** for gradual rollouts
-- **A/B testing** support through modular design
-
-### Performance Optimization
-- **Lazy loading** of UI components
-- **Database indexing** for efficient queries
-- **Image caching** with Coil
-- **Memory management** with proper lifecycle handling
-
-## 🛠️ Development Setup
-
-### Prerequisites
-- Android Studio Hedgehog or later
-- Kotlin 2.1.0
-- Android SDK 35
-- Minimum SDK 25
-
-### Build Configuration
 ```kotlin
-// Version catalog for dependency management
-[versions]
-agp = "8.9.3"
-kotlin = "2.1.0"
-composeBom = "2025.07.00"
-hilt = "2.52"
+class FoodRepository @Inject constructor(
+    private val theMealDBRepository: TheMealDBRepository
+) {
+    suspend fun searchRecipes(query: String): Result<List<HealthyRecipe>>
+    suspend fun getHealthyRecipeSuggestions(): Result<List<HealthyRecipe>>
+    suspend fun searchRecipesByBarcode(barcode: String): Result<List<HealthyRecipe>>
+}
 ```
 
-### Running the App
-1. Clone the repository
-2. Open in Android Studio
-3. Sync Gradle files
-4. Run on device or emulator
+### 3. **Dependency Injection (Hilt)**
+- Manages object creation and dependencies
+- Provides testability and loose coupling
+- Scopes objects appropriately (Singleton, Activity, etc.)
 
-## 🎯 Future Enhancements
+```kotlin
+@HiltAndroidApp
+class FitnessTrackerApplication : Application()
 
-### Planned Features
-- **Social features** for workout sharing
-- **Advanced analytics** with charts and insights
-- **Wearable integration** (Google Fit, Apple Health)
-- **Cloud synchronization** for multi-device support
-- **AI-powered recommendations** for workouts and nutrition
+@Module
+@InstallIn(SingletonComponent::class)
+object RepositoryModule {
+    @Provides
+    fun provideFoodRepository(): FoodRepository
+}
+```
 
-### Technical Improvements
-- **Offline-first architecture** with sync capabilities
-- **Real-time collaboration** features
-- **Advanced caching** strategies
-- **Performance monitoring** and analytics
+### 4. **Observer Pattern (StateFlow)**
+- Reactive UI updates based on state changes
+- Unidirectional data flow
+- Automatic UI recomposition
 
-## 📄 License
+```kotlin
+class MealPlanViewModel @Inject constructor(
+    private val foodRepository: FoodRepository
+) : ViewModel() {
+    private val _uiState = MutableStateFlow<MealPlanUiState>(MealPlanUiState.Loading)
+    val uiState: StateFlow<MealPlanUiState> = _uiState.asStateFlow()
+}
+```
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+### 5. **Factory Pattern**
+- Creates objects without specifying exact classes
+- Used in repository implementations
+- Supports different data sources
+
+## 🏛️ Module Structure
+
+```
+FitnessTracker/
+├── app/                           # Main application module
+│   ├── src/main/
+│   │   ├── java/com/velaphi/fitnesstracker/
+│   │   │   ├── FitnessTrackerApplication.kt
+│   │   │   └── MainActivity.kt
+│   │   └── res/
+│   └── build.gradle.kts
+├── core/                          # Shared core functionality
+│   ├── src/main/java/com/velaphi/core/
+│   │   ├── constants/
+│   │   ├── data/
+│   │   │   ├── models/
+│   │   │   ├── repositories/
+│   │   │   └── network/
+│   │   └── utils/
+│   └── build.gradle.kts
+├── mealplan/                      # Meal planning feature module
+│   ├── src/main/java/com/velaphi/mealplan/
+│   │   ├── presentation/
+│   │   │   ├── screens/
+│   │   │   └── components/
+│   │   ├── domain/
+│   │   └── data/
+│   └── build.gradle.kts
+├── workouttracker/                # Workout tracking module
+├── goalmanager/                   # Goal management module
+├── authetication/                 # Authentication module
+└── gradle/
+    └── libs.versions.toml        # Dependency version catalog
+```
+
+### Module Responsibilities
+
+- **app**: Application entry point, dependency injection setup
+- **core**: Shared utilities, data models, network layer
+- **mealplan**: Meal planning feature with barcode scanning
+- **workouttracker**: Workout logging and tracking
+- **goalmanager**: Fitness goal setting and monitoring
+- **authentication**: User authentication and profile management
+
+## 🔧 Solution Design & Rationale
+
+### 1. **Modular Architecture**
+- **Why**: Enables team development, reduces build times, supports feature flags
+- **How**: Each feature is a separate module with clear boundaries
+- **Benefits**: Independent development, easier testing, selective compilation
+
+### 2. **Jetpack Compose**
+- **Why**: Modern declarative UI framework, better performance, less boilerplate
+- **How**: Composable functions with state management
+- **Benefits**: Reactive UI, easier testing, better developer experience
+
+### 3. **Clean Architecture**
+- **Why**: Separation of concerns, testability, maintainability
+- **How**: Clear layer boundaries, dependency inversion
+- **Benefits**: Easy to test, modify, and extend
+
+### 4. **Repository Pattern**
+- **Why**: Abstract data sources, single source of truth
+- **How**: Interface-based contracts with concrete implementations
+- **Benefits**: Easy to switch data sources, test business logic
+
+## 🔐 Access Control Decisions
+
+### 1. **Module Visibility**
+- **Public APIs**: Only essential interfaces and models exposed
+- **Internal Implementation**: Implementation details hidden within modules
+- **Cross-Module Dependencies**: Minimal, well-defined contracts
+
+### 2. **Data Access**
+- **Repository Pattern**: Centralized data access with controlled interfaces
+- **Dependency Injection**: Controlled object creation and lifecycle
+- **State Management**: ViewModels control data flow to UI
+
+### 3. **Security**
+- **Authentication**: Firebase Auth for secure user management
+- **Data Validation**: Input validation at multiple layers
+- **Permission Handling**: Runtime permissions for camera access
+
+## ⚖️ Trade-offs
+
+### 1. **Complexity vs. Flexibility**
+- **Modular Design**: More complex setup but enables team development
+- **Clean Architecture**: More boilerplate but better testability
+- **Jetpack Compose**: Learning curve but better performance
+
+### 2. **Performance vs. Maintainability**
+- **StateFlow**: Slight overhead but automatic UI updates
+- **Repository Pattern**: Additional abstraction layer but better separation
+- **Dependency Injection**: Runtime overhead but better testability
+
+### 3. **Development Speed vs. Quality**
+- **Comprehensive Testing**: Slower development but higher quality
+- **Type Safety**: More verbose but fewer runtime errors
+- **Error Handling**: More code but better user experience
+
+## 🚀 Scaling Architecture for Larger Apps
+
+### 1. **Microservices Integration**
+```kotlin
+// Future: Service layer for complex business logic
+@Module
+@InstallIn(SingletonComponent::class)
+object ServiceModule {
+    @Provides
+    fun provideWorkoutService(): WorkoutService
+    @Provides
+    fun provideNutritionService(): NutritionService
+}
+```
+
+### 2. **Feature Flags**
+```kotlin
+// Future: Dynamic feature enabling
+@FeatureFlag("advanced_analytics")
+class AdvancedAnalyticsModule
+```
+
+### 3. **Multi-Module Testing**
+```kotlin
+// Future: Integration test suites
+@RunWith(Suite::class)
+@Suite.SuiteClasses(
+    CoreTestSuite::class,
+    MealPlanTestSuite::class,
+    WorkoutTestSuite::class
+)
+class IntegrationTestSuite
+```
+
+### 4. **Performance Optimization**
+- **Lazy Loading**: Load modules on demand
+- **Caching**: Implement sophisticated caching strategies
+- **Background Processing**: Use WorkManager for heavy operations
+
+## 🔮 Future Features
+
+### 1. **Remote Configuration**
+- **Google Services**: Store configuration remotely for easy updates
+- **Feature Flags**: Dynamic feature enabling/disabling
+- **A/B Testing**: Remote experiment configuration
+
+### 2. **Firestore Integration**
+- **Data Persistence**: Store fitness data in Firestore
+- **Real-time Sync**: Live updates across devices
+- **Offline Support**: Local-first with cloud sync
+
+### 3. **OAuth Integration**
+- **Social Login**: Google, Apple, Facebook authentication
+- **Fitness APIs**: Connect to Fitbit, Apple Health, Google Fit
+- **Data Import**: Import existing fitness data
+
+### 4. **Advanced Features**
+- **Machine Learning**: Personalized recommendations
+- **Social Features**: Share progress, challenges, leaderboards
+- **Analytics**: Advanced fitness analytics and insights
+- **Wearable Integration**: Smartwatch and fitness tracker support
+
+## 🧪 Testing Strategy
+
+### 1. **Unit Tests**
+- **ViewModel Logic**: Business logic testing
+- **Repository Methods**: Data access testing
+- **Use Cases**: Business rule validation
+
+### 2. **Integration Tests**
+- **Module Integration**: Cross-module functionality
+- **Data Flow**: End-to-end data processing
+- **API Integration**: Network layer testing
+
+### 3. **UI Tests**
+- **Compose Testing**: UI component validation
+- **User Flows**: Complete user journey testing
+- **Accessibility**: Screen reader and accessibility testing
+
+## 📱 Getting Started
+
+### Prerequisites
+- Android Studio Arctic Fox or later
+- Kotlin 1.8+
+- Android SDK 34+
+- JDK 17+
+
+### Installation
+```bash
+git clone https://github.com/yourusername/FitnessTracker.git
+cd FitnessTracker
+./gradlew build
+```
+
+### Running Tests
+```bash
+# All tests
+./gradlew testDebugUnitTest
+
+# Specific module tests
+./gradlew :mealplan:testDebugUnitTest
+./gradlew :core:testDebugUnitTest
+```
 
 ## 🤝 Contributing
 
 1. Fork the repository
 2. Create a feature branch
-3. Follow the coding standards
-4. Add tests for new features
+3. Follow the existing architecture patterns
+4. Add comprehensive tests
 5. Submit a pull request
 
-## 📞 Images
+## 📄 License
 
-<img width="1054" height="429" alt="Screenshot 2025-08-29 at 01 53 40" src="https://github.com/user-attachments/assets/b17be041-259a-48d4-9cf2-892b59a825fc" />
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+## 🙏 Acknowledgments
 
----
-
-**Built with ❤️ using modern Android development practices** 
+- Jetpack Compose team for the modern UI framework
+- Android Architecture Components for clean architecture patterns
+- Firebase team for authentication and backend services
+- The Meal DB for recipe data API
